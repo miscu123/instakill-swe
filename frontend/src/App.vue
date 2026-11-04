@@ -3,6 +3,8 @@
     <header class="app-header">
       <h1>Instakill</h1>
       <nav v-if="user">
+        <button @click="activeTab = 'feed'" :class="{ active: activeTab === 'feed' }">Feed</button>
+        <button @click="loadAnalytics" :class="{ active: activeTab === 'analytics' }">Analytics</button>
         <span class="user">@{{ user.username }}</span>
         <button @click="logout">Logout</button>
       </nav>
@@ -24,7 +26,8 @@
         </form>
       </section>
 
-      <section v-else class="feed">
+      <!-- Wrap Feed in v-if -->
+      <section v-if="user && activeTab === 'feed'" class="feed">
         <form @submit.prevent="createNewPost" class="card form composer">
           <textarea v-model="composer.content" rows="3" placeholder="Share something..." required></textarea>
           
@@ -96,14 +99,58 @@
           </footer>
         </article>
       </section>
+
+      <!-- New Analytics Section -->
+      <section v-if="user && activeTab === 'analytics'" class="card analytics-view">
+        <h2>Your Analytics Dashboard</h2>
+        
+        <div v-if="analyticsData">
+          <div class="stat-box">
+             <h3>Performance Rank</h3>
+             <p>Your posts rank in the top <strong>{{ analyticsData.topEngagementPercentile.toFixed(1) }}%</strong> of all users by average engagement!</p>
+          </div>
+
+          <div class="stat-box">
+             <h3>Overall Like-to-Comment Ratio</h3>
+             <p>{{ analyticsData.likeToCommentRatio.toFixed(2) }} Likes per Comment</p>
+          </div>
+
+          <div class="stat-box">
+            <h3>Weekly Activity</h3>
+            <ul>
+              <li v-for="stat in analyticsData.weeklyStats" :key="stat.week">
+                Week {{ stat.week }}: {{ stat.total_posts }} Posts | {{ stat.total_likes }} Likes | {{ stat.total_comments }} Comments
+              </li>
+            </ul>
+          </div>
+
+          <div class="stat-box">
+            <h3>Average Likes by Media Type</h3>
+            <ul>
+               <li v-for="media in analyticsData.avgLikesByMediaType" :key="media.media_type">
+                  {{ media.media_type }}: {{ media.avg_likes.toFixed(1) }} likes/post
+               </li>
+            </ul>
+          </div>
+
+          <div class="stat-box">
+            <h3>Top 5 Posts by Engagement</h3>
+            <ul>
+               <li v-for="post in analyticsData.topPosts" :key="post.id">
+                 "{{ post.content }}" - <strong>{{ post.engagement }} Engagements</strong>
+               </li>
+            </ul>
+          </div>
+        </div>
+        <div v-else>Loading analytics...</div>
+      </section>
     </main>
   </div>
 </template>
 
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
-// NEW: Make sure 'uploadMedia' is imported here
-import { createPost, fetchMe, listFeed, login, register as registerUser, toggleLike, listComments, addComment, uploadMedia } from './api'
+import { createPost, fetchMe, listFeed, login, register as registerUser, toggleLike, listComments, addComment, uploadMedia, getAnalytics } from './api'
 
 const user = ref(null)
 const posts = ref([])
@@ -122,6 +169,10 @@ const commentError = reactive({})
 // NEW: Upload state variables
 const selectedFile = ref(null)
 const isUploading = ref(false)
+
+// NEW: Analytics variables
+const activeTab = ref('feed') // 'feed' or 'analytics'
+const analyticsData = ref(null)
 
 onMounted(async () => {
   await bootstrap()
@@ -164,6 +215,11 @@ async function loadFeed() {
   for (const post of posts.value) {
     await loadComments(post.id)
   }
+}
+
+async function loadAnalytics() {
+  activeTab.value = 'analytics'
+  analyticsData.value = await getAnalytics()
 }
 
 async function loadComments(postId) {
@@ -290,6 +346,11 @@ async function logout() {
   border: none;
   padding: 0.5rem 1rem;
   border-radius: 999px;
+  cursor: pointer;
+}
+
+.app-header button.active {
+  background: #2563eb;
 }
 
 .content {
@@ -428,4 +489,9 @@ async function logout() {
   padding: 0.4rem 1.1rem;
   border-radius: 999px;
 }
+
+/* NEW Analytics styles */
+.analytics-view { padding: 2rem; }
+.stat-box { margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e5e7eb; }
+.stat-box h3 { margin-bottom: 0.5rem; color: #374151; }
 </style>

@@ -54,3 +54,12 @@ export async function uploadMedia(file) {
 
     return response.json(); // Returns { mediaUrl: "/media/..." }
 }
+
+export async function getAnalytics() {
+  const token = getCookie('ACCESS_TOKEN');
+  const response = await fetch('/api/analytics/me', {
+    headers: { 'Authorization': `Bearer ${token}` }
+  });
+  if (!response.ok) throw new Error('Failed to load analytics');
+  return response.json();
+}

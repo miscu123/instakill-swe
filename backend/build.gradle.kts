@@ -8,11 +8,7 @@ plugins {
 group = "com.instakill"
 version = "0.1.0-SNAPSHOT"
 
-java {
-    toolchain {
-        languageVersion.set(JavaLanguageVersion.of(23))
-    }
-}
+java {}
 
 configurations {
     compileOnly {
