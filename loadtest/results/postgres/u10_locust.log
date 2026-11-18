@@ -1,0 +1,77 @@
+﻿locust : Type     Name                                                                          # reqs      # fails |  
+  Avg     Min     Max    Med |   req/s  failures/s
+At C:\Users\misu4\Documents\instakill-swe\loadtest\run_experiments.ps1:33 char:5
++     locust -f (Join-Path $root "locustfile.py") --host $HostUrl --hea ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Type     Name  ...q/s  failures/s:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+--------|----------------------------------------------------------------------------|-------|-------------|-------|---
+----|-------|-------|--------|-----------
+GET      /api/analytics/me                                                                 33     0(0.00%) |     64    
+  48      81     65 |    0.56        0.00
+POST     /api/auth/login                                                                   10     0(0.00%) |    291    
+ 274     322    290 |    0.17        0.00
+GET      /api/feed [for commenting]                                                        21     0(0.00%) |     22    
+  11      36     23 |    0.36        0.00
+GET      /api/feed [for liking]                                                            24     0(0.00%) |     22    
+  11      32     25 |    0.41        0.00
+GET      /api/feed [for viewing]                                                            7     0(0.00%) |     27    
+  11      32     30 |    0.12        0.00
+GET      /api/feed [paginated]                                                              8     0(0.00%) |     23    
+  11      31     25 |    0.14        0.00
+GET      /api/feed [sort=hot]                                                              28     0(0.00%) |     23    
+   8      37     29 |    0.48        0.00
+GET      /api/feed [sort=new]                                                              38     0(0.00%) |     22    
+   9      38     27 |    0.65        0.00
+GET      /api/feed [sort=top]                                                              14     0(0.00%) |     18    
+  10      31     13 |    0.24        0.00
+POST     /api/posts [create]                                                               19     0(0.00%) |     16    
+   5      45     13 |    0.32        0.00
+GET      /api/posts/:id [get]                                                               7     0(0.00%) |      6    
+   3       8      8 |    0.12        0.00
+POST     /api/posts/:id/comments                                                           21     0(0.00%) |     17    
+   5      47     19 |    0.36        0.00
+POST     /api/posts/:id/likes/toggle                                                       24     0(0.00%) |     10    
+   5      22     10 |    0.41        0.00
+--------|----------------------------------------------------------------------------|-------|-------------|-------|---
+----|-------|-------|--------|-----------
+         Aggregated                                                                       254     0(0.00%) |     36    
+   3     322     24 |    4.34        0.00
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    
+80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------
+|------|------|------|------|------|------|------|------
+GET      /api/analytics/me                                                                      65     67     69     
+73     76     79     81     81     81     81     81     33
+POST     /api/auth/login                                                                       290    290    290    
+310    320    320    320    320    320    320    320     10
+GET      /api/feed [for commenting]                                                             23     30     30     
+30     31     32     36     36     36     36     36     21
+GET      /api/feed [for liking]                                                                 25     27     30     
+32     32     32     33     33     33     33     33     24
+GET      /api/feed [for viewing]                                                                30     30     32     
+32     32     32     32     32     32     32     32      7
+GET      /api/feed [paginated]                                                                  25     31     31     
+31     32     32     32     32     32     32     32      8
+GET      /api/feed [sort=hot]                                                                   29     30     31     
+31     33     33     38     38     38     38     38     28
+GET      /api/feed [sort=new]                                                                   27     29     30     
+30     32     33     38     38     38     38     38     38
+GET      /api/feed [sort=top]                                                                   13     23     30     
+30     31     32     32     32     32     32     32     14
+POST     /api/posts [create]                                                                    13     19     26     
+26     28     45     45     45     45     45     45     19
+GET      /api/posts/:id [get]                                                                    8      8      9      
+9      9      9      9      9      9      9      9      7
+POST     /api/posts/:id/comments                                                                19     23     23     
+24     26     26     48     48     48     48     48     21
+POST     /api/posts/:id/likes/toggle                                                            10     11     13     
+13     20     22     23     23     23     23     23     24
+--------|--------------------------------------------------------------------------------|--------|------|------|------
+|------|------|------|------|------|------|------|------
+         Aggregated                                                                             24     30     32     
+33     66     76    290    290    320    320    320    254
+

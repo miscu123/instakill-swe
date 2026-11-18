@@ -5,6 +5,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -14,16 +17,30 @@ import java.util.UUID;
 public class AnalyticsService {
 
     private final JdbcTemplate jdbcTemplate;
+    private final String weekExpression;
 
-    public AnalyticsService(JdbcTemplate jdbcTemplate) {
+    public AnalyticsService(JdbcTemplate jdbcTemplate, DataSource dataSource) {
         this.jdbcTemplate = jdbcTemplate;
+        this.weekExpression = isPostgres(dataSource)
+                // PostgreSQL stores created_at as a real timestamp column
+                ? "to_char(created_at, 'IYYY-IW')"
+                // SQLite stores Instants as epoch milliseconds
+                : "strftime('%Y-%W', datetime(created_at / 1000, 'unixepoch'))";
+    }
+
+    private static boolean isPostgres(DataSource dataSource) {
+        try (Connection connection = dataSource.getConnection()) {
+            return connection.getMetaData().getDatabaseProductName().toLowerCase().contains("postgres");
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not determine database type", e);
+        }
     }
 
     public AnalyticsResponse getUserAnalytics(UUID userId) {
         String userIdStr = userId.toString();
 
         String weeklySql = """
-            SELECT strftime('%Y-%W', datetime(created_at / 1000, 'unixepoch')) AS week,
+            SELECT %s AS week,""".formatted(weekExpression) + """
                    COUNT(id) AS total_posts,
                    SUM(like_count) AS total_likes,
                    SUM(comment_count) AS total_comments
@@ -75,7 +92,11 @@ public class AnalyticsService {
             )
             SELECT rank_pct FROM RankedUsers WHERE author_id = ?
             """;
-        Double rankPct = jdbcTemplate.queryForObject(rankSql, Double.class, userIdStr);
+        // A user without posts has no row in the ranking, so don't use queryForObject here
+        // (it throws EmptyResultDataAccessException -> HTTP 500 for users with zero posts).
+        Double rankPct = jdbcTemplate.queryForList(rankSql, Double.class, userIdStr).stream()
+                .findFirst()
+                .orElse(null);
         Double topXPercent = rankPct != null ? rankPct * 100 : 0.0;
 
         return new AnalyticsResponse(weeklyStats, topPosts, ratio != null ? ratio : 0.0, avgLikes, topXPercent);

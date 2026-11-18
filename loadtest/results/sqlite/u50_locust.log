@@ -1,0 +1,93 @@
+﻿locust : [2026-11-18 19:55:24,449] Mihai-PC/WARNING/locustfile: Failed to create post: 500
+At C:\Users\misu4\Documents\instakill-swe\loadtest\run_experiments.ps1:33 char:5
++     locust -f (Join-Path $root "locustfile.py") --host $HostUrl --hea ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([2026-11-18 19:...reate post: 500:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[2026-11-18 19:55:27,197] Mihai-PC/WARNING/locustfile: Failed to create post: 500
+[2026-11-18 19:55:34,223] Mihai-PC/WARNING/locustfile: Failed to create post: 500
+[2026-11-18 19:56:02,678] Mihai-PC/WARNING/locustfile: Failed to create post: 500
+[2026-11-18 19:56:15,102] Mihai-PC/WARNING/locustfile: Failed to create post: 500
+Type     Name                                                                          # reqs      # fails |    Avg    
+ Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|---
+----|-------|-------|--------|-----------
+GET      /api/analytics/me                                                                157     0(0.00%) |    197    
+  94    1621    150 |    2.64        0.00
+POST     /api/auth/login                                                                   50     0(0.00%) |    125    
+  96     159    130 |    0.84        0.00
+GET      /api/feed [for commenting]                                                        71     0(0.00%) |    140    
+   8    2285     27 |    1.19        0.00
+GET      /api/feed [for liking]                                                           124     0(0.00%) |    100    
+   8    2400     21 |    2.08        0.00
+GET      /api/feed [for viewing]                                                           39     0(0.00%) |    149    
+   8    1595     23 |    0.66        0.00
+GET      /api/feed [paginated]                                                             39     0(0.00%) |     54    
+   8     555     18 |    0.66        0.00
+GET      /api/feed [sort=hot]                                                             122     0(0.00%) |    115    
+   8    1984     18 |    2.05        0.00
+GET      /api/feed [sort=new]                                                             210     0(0.00%) |     82    
+   8    2570     23 |    3.53        0.00
+GET      /api/feed [sort=top]                                                              84     0(0.00%) |    151    
+   8    2458     24 |    1.41        0.00
+POST     /api/posts [create]                                                               80     5(6.25%) |    161    
+   6    2142     39 |    1.34        0.08
+GET      /api/posts/:id [get]                                                              39     0(0.00%) |     20    
+   3     354      5 |    0.66        0.00
+POST     /api/posts/:id/comments                                                           71     2(2.82%) |     92    
+   7    1826     24 |    1.19        0.03
+POST     /api/posts/:id/likes/toggle                                                      124     2(1.61%) |     52    
+   5     597     14 |    2.08        0.03
+--------|----------------------------------------------------------------------------|-------|-------------|-------|---
+----|-------|-------|--------|-----------
+         Aggregated                                                                      1210     9(0.74%) |    114    
+   3    2570     27 |   20.34        0.15
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    
+80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------
+|------|------|------|------|------|------|------|------
+GET      /api/analytics/me                                                                     150    190    220    
+240    350    400    520    760   1600   1600   1600    157
+POST     /api/auth/login                                                                       130    140    140    
+140    140    150    160    160    160    160    160     50
+GET      /api/feed [for commenting]                                                             27     51     98    
+110    280    810   1800   2300   2300   2300   2300     71
+GET      /api/feed [for liking]                                                                 21     31     55     
+75    170    310   1100   2100   2400   2400   2400    124
+GET      /api/feed [for viewing]                                                                23     27     63     
+78    130   1600   1600   1600   1600   1600   1600     39
+GET      /api/feed [paginated]                                                                  18     25     35     
+40    150    350    560    560    560    560    560     39
+GET      /api/feed [sort=hot]                                                                   18     27     49     
+84    230    420   1700   1800   2000   2000   2000    122
+GET      /api/feed [sort=new]                                                                   23     38     60     
+88    180    360    630    880   2600   2600   2600    210
+GET      /api/feed [sort=top]                                                                   24     64    120    
+150    260    600   1900   2500   2500   2500   2500     84
+POST     /api/posts [create]                                                                    39     75    120    
+150    260   1300   2000   2100   2100   2100   2100     80
+GET      /api/posts/:id [get]                                                                    5      7      9     
+15     29    140    350    350    350    350    350     39
+POST     /api/posts/:id/comments                                                                24     50    110    
+120    200    350    430   1800   1800   1800   1800     71
+POST     /api/posts/:id/likes/toggle                                                            14     28     75     
+97    140    190    330    350    600    600    600    124
+--------|--------------------------------------------------------------------------------|--------|------|------|------
+|------|------|------|------|------|------|------|------
+         Aggregated                                                                             27     96    120    
+140    220    360    870   1800   2500   2600   2600   1210
+
+Error report
+# occurrences      Error                                                                                               
+------------------|----------------------------------------------------------------------------------------------------
+-----------------------------------------
+2                  POST /api/posts/:id/likes/toggle: HTTPError('500 Server Error:  for url: 
+/api/posts/:id/likes/toggle')
+5                  POST /api/posts [create]: HTTPError('500 Server Error:  for url: /api/posts [create]')              
+2                  POST /api/posts/:id/comments: HTTPError('500 Server Error:  for url: /api/posts/:id/comments')      
+------------------|----------------------------------------------------------------------------------------------------
+-----------------------------------------
+

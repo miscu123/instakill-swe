@@ -1,0 +1,73 @@
+﻿locust : Type     Name                                                                          # reqs      # fails |  
+  Avg     Min     Max    Med |   req/s  failures/s
+At C:\Users\misu4\Documents\instakill-swe\loadtest\run_experiments.ps1:33 char:5
++     locust -f (Join-Path $root "locustfile.py") --host $HostUrl --hea ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Type     Name  ...q/s  failures/s:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+--------|----------------------------------------------------------------------------|-------|-------------|-------|---
+----|-------|-------|--------|-----------
+GET      /api/analytics/me                                                                 12     0(0.00%) |     63    
+  52      75     66 |    0.21        0.00
+POST     /api/auth/login                                                                    2     0(0.00%) |    302    
+ 275     330    330 |    0.03        0.00
+GET      /api/feed [for commenting]                                                         3     0(0.00%) |     25    
+  14      37     24 |    0.05        0.00
+GET      /api/feed [for liking]                                                             7     0(0.00%) |     34    
+  24      39     38 |    0.12        0.00
+GET      /api/feed [for viewing]                                                            4     0(0.00%) |     28    
+  18      37     35 |    0.07        0.00
+GET      /api/feed [paginated]                                                              1     0(0.00%) |     38    
+  38      38     38 |    0.02        0.00
+GET      /api/feed [sort=hot]                                                               3     0(0.00%) |     32    
+  27      35     34 |    0.05        0.00
+GET      /api/feed [sort=new]                                                               7     0(0.00%) |     26    
+  18      42     22 |    0.12        0.00
+POST     /api/posts [create]                                                                3     0(0.00%) |     23    
+  16      30     23 |    0.05        0.00
+GET      /api/posts/:id [get]                                                               4     0(0.00%) |      7    
+   5      10      9 |    0.07        0.00
+POST     /api/posts/:id/comments                                                            3     0(0.00%) |     20    
+  16      23     23 |    0.05        0.00
+POST     /api/posts/:id/likes/toggle                                                        7     0(0.00%) |     23    
+  10      33     27 |    0.12        0.00
+--------|----------------------------------------------------------------------------|-------|-------------|-------|---
+----|-------|-------|--------|-----------
+         Aggregated                                                                        56     0(0.00%) |     43    
+   5     330     32 |    0.96        0.00
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    
+80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------
+|------|------|------|------|------|------|------|------
+GET      /api/analytics/me                                                                      66     66     69     
+69     75     76     76     76     76     76     76     12
+POST     /api/auth/login                                                                       330    330    330    
+330    330    330    330    330    330    330    330      2
+GET      /api/feed [for commenting]                                                             24     24     37     
+37     37     37     37     37     37     37     37      3
+GET      /api/feed [for liking]                                                                 38     39     39     
+39     40     40     40     40     40     40     40      7
+GET      /api/feed [for viewing]                                                                35     35     37     
+37     37     37     37     37     37     37     37      4
+GET      /api/feed [paginated]                                                                  38     38     38     
+38     38     38     38     38     38     38     38      1
+GET      /api/feed [sort=hot]                                                                   34     34     36     
+36     36     36     36     36     36     36     36      3
+GET      /api/feed [sort=new]                                                                   22     30     35     
+35     42     42     42     42     42     42     42      7
+POST     /api/posts [create]                                                                    23     23     30     
+30     30     30     30     30     30     30     30      3
+GET      /api/posts/:id [get]                                                                    9      9     11     
+11     11     11     11     11     11     11     11      4
+POST     /api/posts/:id/comments                                                                23     23     24     
+24     24     24     24     24     24     24     24      3
+POST     /api/posts/:id/likes/toggle                                                            27     28     30     
+30     34     34     34     34     34     34     34      7
+--------|--------------------------------------------------------------------------------|--------|------|------|------
+|------|------|------|------|------|------|------|------
+         Aggregated                                                                             32     38     52     
+54     68     76    280    330    330    330    330     56
+

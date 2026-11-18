@@ -10,3 +10,5 @@ backend/bin/
 backend/.settings/
 backend/.classpath
 backend/.project
+# Python
+__pycache__/
