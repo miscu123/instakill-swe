@@ -30,7 +30,29 @@
       <section v-if="user && activeTab === 'feed'" class="feed">
         <form @submit.prevent="createNewPost" class="card form composer">
           <textarea v-model="composer.content" rows="3" placeholder="Share something..." required></textarea>
-          
+
+          <div class="funny-row">
+            <button
+              type="button"
+              class="funny-button"
+              :disabled="isFunnyfying || !composer.content.trim()"
+              :aria-busy="isFunnyfying"
+              @click="makeFunnier"
+            >
+              <span v-if="isFunnyfying" class="spinner" aria-hidden="true"></span>
+              {{ isFunnyfying ? 'Making it funnier...' : 'Make It Funnier' }}
+            </button>
+            <button
+              v-if="previousContent !== null && !isFunnyfying"
+              type="button"
+              class="undo-button"
+              @click="undoFunnier"
+            >
+              Undo
+            </button>
+            <span v-if="funnyError" class="funny-error" role="status">{{ funnyError }}</span>
+          </div>
+
           <!-- NEW: File Upload Input -->
           <input type="file" @change="handleFileUpload" accept="image/*,video/mp4,video/quicktime" />
           
@@ -145,12 +167,16 @@
         <div v-else>Loading analytics...</div>
       </section>
     </main>
+
+    <transition name="toast">
+      <div v-if="toastMessage" class="toast" role="status">{{ toastMessage }}</div>
+    </transition>
   </div>
 </template>
 
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
-import { createPost, fetchMe, listFeed, login, register as registerUser, toggleLike, listComments, addComment, uploadMedia, getAnalytics } from './api'
+import { createPost, fetchMe, listFeed, login, register as registerUser, toggleLike, listComments, addComment, uploadMedia, getAnalytics, funnyfy } from './api'
 
 const user = ref(null)
 const posts = ref([])
@@ -173,6 +199,13 @@ const isUploading = ref(false)
 // NEW: Analytics variables
 const activeTab = ref('feed') // 'feed' or 'analytics'
 const analyticsData = ref(null)
+
+// "Make It Funnier" (local LLM) state
+const isFunnyfying = ref(false)
+const funnyError = ref('')
+const previousContent = ref(null) // original text, for undo
+const toastMessage = ref('')
+let toastTimer = null
 
 onMounted(async () => {
   await bootstrap()
@@ -249,6 +282,40 @@ async function submitComment(postId) {
   }
 }
 
+async function makeFunnier() {
+  const text = composer.content.trim()
+  if (!text || isFunnyfying.value) return
+
+  isFunnyfying.value = true
+  funnyError.value = ''
+  try {
+    const result = await funnyfy(text)
+    previousContent.value = composer.content
+    composer.content = result.text
+    showToast('Your post just got funnier 😂')
+  } catch (e) {
+    if (e.code === 'ECONNABORTED') {
+      funnyError.value = 'The joke machine took too long. Try again?'
+    } else {
+      funnyError.value = e.response?.data?.detail || "Couldn't make it funnier right now."
+    }
+  } finally {
+    isFunnyfying.value = false
+  }
+}
+
+function undoFunnier() {
+  if (previousContent.value === null) return
+  composer.content = previousContent.value
+  previousContent.value = null
+}
+
+function showToast(message) {
+  toastMessage.value = message
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => { toastMessage.value = '' }, 3000)
+}
+
 // NEW: File handler function
 function handleFileUpload(event) {
   selectedFile.value = event.target.files[0]
@@ -277,6 +344,8 @@ async function createNewPost() {
     // 3. Clean up the form
     composer.content = ''
     composer.imageUrl = ''
+    previousContent.value = null
+    funnyError.value = ''
     selectedFile.value = null
     
     // Clear the visual file input
@@ -488,6 +557,68 @@ async function logout() {
   border: none;
   padding: 0.4rem 1.1rem;
   border-radius: 999px;
+}
+
+/* "Make It Funnier" */
+.funny-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.form .funny-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #f59e0b;
+  color: #111827;
+  font-weight: 600;
+  cursor: pointer;
+}
+.form .funny-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.form .undo-button {
+  background: transparent;
+  color: #2563eb;
+  border: 1px solid #2563eb;
+  cursor: pointer;
+}
+.funny-error {
+  color: #b45309;
+  font-size: 0.875rem;
+}
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(17, 24, 39, 0.25);
+  border-top-color: #111827;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  background: #111827;
+  color: #fff;
+  padding: 0.75rem 1.25rem;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(17, 24, 39, 0.25);
+  z-index: 1000;
+}
+.toast-enter-active,
+.toast-leave-active {
+  transition: opacity 0.25s, transform 0.25s;
+}
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  transform: translateY(10px);
 }
 
 /* NEW Analytics styles */

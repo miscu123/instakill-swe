@@ -20,6 +20,12 @@ export function createPost(payload) {
   return client.post('/api/posts', payload).then(res => res.data)
 }
 
+// Rewrites post text in a funnier style via the backend's local LLM wrapper.
+// Longer timeout than usual: small local models can take a few seconds to answer.
+export function funnyfy(text) {
+  return client.post('/api/funnyfy', { text }, { timeout: 45000 }).then(res => res.data)
+}
+
 export function listFeed(params) {
   return client.get('/api/feed', { params }).then(res => res.data)
 }
