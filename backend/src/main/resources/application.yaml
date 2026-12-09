@@ -27,6 +27,9 @@ management:
       exposure:
         include: health,info
 instakill:
+  # Name of this backend instance, shown in /api/health and in the request log.
+  # Set INSTANCE_NAME per container; falls back to the container hostname.
+  instance-name: ${INSTANCE_NAME:${HOSTNAME:local}}
   jwt:
     secret: change-me-change-me-change-me-change-me-change-me-secret-key-1234
     issuer: instakill
