@@ -1,0 +1,13 @@
+# Keep the build context small: none of this is needed to build the image
+build/
+.gradle/
+out/
+bin/
+*.db
+.git
+.idea
+*.iml
+
+# Uploaded media stays out of the image (the folder itself must exist for COPY)
+media/*
+!media/.gitkeep

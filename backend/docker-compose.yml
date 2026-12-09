@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  db:
+    image: docker.io/library/postgres:16
+    environment:
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypassword
+      POSTGRES_DB: mydb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    image: instakill-backend
+    environment:
+      # application.yaml defaults to SQLite on port 8081; the "postgres" profile
+      # switches the JDBC driver + Hibernate dialect to PostgreSQL
+      SPRING_PROFILES_ACTIVE: postgres
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/mydb
+      SPRING_DATASOURCE_USERNAME: myuser
+      SPRING_DATASOURCE_PASSWORD: mypassword
+      # the image EXPOSEs 8080, so make Spring listen there
+      SERVER_PORT: 8080
+    ports:
+      - "8080:8080"
+    volumes:
+      - media:/app/media
+    depends_on:
+      - db
+    # depends_on only orders startup; if Postgres is not accepting connections yet,
+    # the backend exits and is started again
+    restart: on-failure
+
+volumes:
+  pgdata:
+  media:

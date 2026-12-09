@@ -47,6 +47,12 @@ tasks.withType<Test>().configureEach {
     useJUnitPlatform()
 }
 
+// Spring Boot's assemble also produces an "-plain.jar" next to the executable jar.
+// Disable it so build/libs holds a single jar (the Dockerfile copies build/libs/*.jar).
+tasks.jar {
+    enabled = false
+}
+
 jacoco {
     toolVersion = "0.8.12"
 }
